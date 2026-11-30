@@ -40,7 +40,7 @@ if ($error) echo '<p class="warn">' . e($error) . '</p>';
   </select></label>
   <?php foreach (AI_PROVIDERS as $k => $label): ?>
     <h2><?= $label ?></h2>
-    <label>Model<input name="model_<?= $k ?>" value="<?= e(setting("model_$k", $k === 'claude' ? 'claude-opus-5-5' : '')) ?>"
+    <label>Model<input name="model_<?= $k ?>" value="<?= e(setting("model_$k", '') ?: ($k === 'claude' ? 'claude-opus-5-5' : '')) ?>"
       placeholder="<?= $k === 'claude' ? 'claude-opus-5-5' : 'model name from the provider (must accept images)' ?>"></label>
     <label>API key <small>(<?= e($mask("key_$k")) ?>, leave blank to keep)</small><input name="key_<?= $k ?>" type="password" autocomplete="off"></label>
   <?php endforeach ?>

@@ -1,10 +1,11 @@
 <?php
 set_time_limit(300);
 $tmp = tempnam(sys_get_temp_dir(), 'bk');
+register_shutdown_function(fn() => @unlink($tmp));
 $zip = new ZipArchive();
-$zip->open($tmp, ZipArchive::OVERWRITE);
+if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) throw new RuntimeException('Could not create backup file.');
 
-$sql = "SET FOREIGN_KEY_CHECKS = 0;\n";
+$sql = "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\n";
 foreach (['users', 'chapters', 'submodules', 'questions', 'submissions', 'settings'] as $t) {
     $sql .= "DROP TABLE IF EXISTS `$t`;\n" . q("SHOW CREATE TABLE `$t`")->fetch(PDO::FETCH_NUM)[1] . ";\n";
     foreach (q("SELECT * FROM `$t`") as $row) {
@@ -15,13 +16,14 @@ foreach (['users', 'chapters', 'submodules', 'questions', 'submissions', 'settin
 $sql .= "SET FOREIGN_KEY_CHECKS = 1;\n";
 $zip->addFromString('database.sql', $sql);
 
-$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(UPLOADS, FilesystemIterator::SKIP_DOTS));
+$it = is_dir(UPLOADS) ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator(UPLOADS, FilesystemIterator::SKIP_DOTS)) : [];
 foreach ($it as $file) {
     $zip->addFile($file->getPathname(), 'uploads/' . str_replace('\\', '/', substr($file->getPathname(), strlen(UPLOADS) + 1)));
 }
 $zip->close();
 
 header('Content-Type: application/zip');
+header('Cache-Control: no-store');
 header('Content-Disposition: attachment; filename="maths10-backup-' . date('Y-m-d') . '.zip"');
 header('Content-Length: ' . filesize($tmp));
 readfile($tmp);

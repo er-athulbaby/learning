@@ -6,7 +6,7 @@ const AI_PROVIDERS = ['claude' => 'Claude (Anthropic)', 'openai' => 'OpenAI', 'g
 function ai_config(): array
 {
     $p = (string)setting('ai_provider', 'claude');
-    $model = trim((string)setting("model_$p", $p === 'claude' ? 'claude-opus-5-5' : ''));
+    $model = trim((string)setting("model_$p", '')) ?: ($p === 'claude' ? 'claude-opus-5-5' : '');
     $key = (string)setting("key_$p", '');
     if (!isset(AI_PROVIDERS[$p]) || $model === '' || $key === '') {
         throw new RuntimeException('AI marking is not set up yet (Settings → AI marking).');
