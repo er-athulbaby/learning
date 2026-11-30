@@ -8,7 +8,7 @@ if (!is_file(APP . '/config.php')) {
 }
 require APP . '/../vendor/autoload.php';
 foreach (['helpers', 'db', 'auth', 'scores', 'marking', 'photos', 'views', 'ai/ai', 'ai/claude', 'ai/openai', 'ai/gemini', 'ai/mark'] as $f) {
-    if (is_file(APP . "/$f.php")) require APP . "/$f.php";
+    require APP . "/$f.php";
 }
 define('UPLOADS', config()['uploads_dir']);
 
