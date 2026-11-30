@@ -8,7 +8,7 @@ use Anthropic\RequestOptions;
 
 function ai_claude(string $prompt, ?string $jpegB64, string $model, string $apiKey, array $schema): string
 {
-    $client = new Client(apiKey: $apiKey, requestOptions: RequestOptions::with(maxRetries: 1));
+    $client = new Client(apiKey: $apiKey, requestOptions: RequestOptions::with(maxRetries: 1, transporter: new \GuzzleHttp\Client(['timeout' => 150, 'connect_timeout' => 15])));
     $content = [];
     if ($jpegB64 !== null) {
         $content[] = ['type' => 'image', 'source' => ['type' => 'base64', 'mediaType' => 'image/jpeg', 'data' => $jpegB64]];

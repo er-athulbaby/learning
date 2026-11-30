@@ -31,6 +31,7 @@ function http_post_json(string $url, array $headers, array $body): array
         CURLOPT_POST => true,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 150,
+        CURLOPT_CONNECTTIMEOUT => 15,
         CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $headers),
         CURLOPT_POSTFIELDS => json_encode($body, JSON_THROW_ON_ERROR),
     ]);

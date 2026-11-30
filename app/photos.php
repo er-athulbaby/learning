@@ -10,6 +10,7 @@ function save_photo(array $file): string
     if ($file['size'] > PHOTO_MAX_BYTES) throw new RuntimeException('Photo is too large (max 5 MB).');
     $info = @getimagesize($file['tmp_name']);
     if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) throw new RuntimeException('Please upload a JPEG or PNG photo.');
+    if ($info[0] * $info[1] > 40_000_000) throw new RuntimeException('Photo is too large. Please take a normal phone photo.');
 
     $rel = date('Y/m') . '/' . bin2hex(random_bytes(16)) . '.jpg';
     $abs = UPLOADS . '/' . $rel;
@@ -22,7 +23,7 @@ function save_photo(array $file): string
         $h = imagesy($img);
         $scale = min(1, 1600 / max($w, $h));
         if ($scale < 1) $img = imagescale($img, (int)round($w * $scale), (int)round($h * $scale));
-        imagejpeg($img, $abs, 85);
+        if ($img === false || !imagejpeg($img, $abs, 85)) throw new RuntimeException('Could not save the photo.');
     } else {
         // ponytail: no GD (local dev) → keep the browser-resized JPEG as-is; GD path re-encodes on real hosts
         if ($info[2] !== IMAGETYPE_JPEG) throw new RuntimeException('Please upload a JPEG photo.');
@@ -33,5 +34,7 @@ function save_photo(array $file): string
 
 function photo_b64(string $rel): string
 {
-    return base64_encode((string)file_get_contents(UPLOADS . '/' . $rel));
+    $data = @file_get_contents(UPLOADS . '/' . $rel);
+    if ($data === false) throw new RuntimeException('Photo file is missing.');
+    return base64_encode($data);
 }
