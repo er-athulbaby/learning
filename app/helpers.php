@@ -36,3 +36,8 @@ function not_found(): never
     http_response_code(404);
     exit('Not found.');
 }
+
+function extend_time(int $s): void
+{
+    if (function_exists('set_time_limit')) @set_time_limit($s);
+}

@@ -40,7 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($action === 'suggest') {
             $n = max(1, min(5, (int)($_POST['n'] ?? 3)));
             $existing = q('SELECT question_text FROM questions WHERE submodule_id = ?', [$subId])->fetchAll(PDO::FETCH_COLUMN);
-            set_time_limit(180);
+            extend_time(180);
+            session_write_close();
             $text = ai_complete(ai_config(), suggest_prompt($sm['chapter_title'], $sm['title'], $existing, $n), null, SUGGEST_SCHEMA);
             $added = 0;
             foreach (validate_suggestions(parse_ai_json($text)) as $sq) {

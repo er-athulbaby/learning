@@ -1,5 +1,5 @@
 <?php
-set_time_limit(300);
+extend_time(300);
 $tmp = tempnam(sys_get_temp_dir(), 'bk');
 register_shutdown_function(fn() => @unlink($tmp));
 $zip = new ZipArchive();
@@ -18,7 +18,9 @@ $zip->addFromString('database.sql', $sql);
 
 $it = is_dir(UPLOADS) ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator(UPLOADS, FilesystemIterator::SKIP_DOTS)) : [];
 foreach ($it as $file) {
-    $zip->addFile($file->getPathname(), 'uploads/' . str_replace('\\', '/', substr($file->getPathname(), strlen(UPLOADS) + 1)));
+    $name = 'uploads/' . str_replace('\\', '/', substr($file->getPathname(), strlen(UPLOADS) + 1));
+    $zip->addFile($file->getPathname(), $name);
+    if (str_ends_with(strtolower($name), ".jpg")) $zip->setCompressionName($name, ZipArchive::CM_STORE);
 }
 $zip->close();
 

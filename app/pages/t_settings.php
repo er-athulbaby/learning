@@ -16,8 +16,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg = 'Settings saved.';
     } else {
         try {
-            $text = ai_complete(ai_config(), 'Reply with JSON only, exactly: {"ok": true}', null, TEST_SCHEMA);
-            if ((parse_ai_json($text)['ok'] ?? false) !== true) throw new RuntimeException('Unexpected reply: ' . mb_substr($text, 0, 200));
+            session_write_close();
+            $text = ai_complete(ai_config(), 'The image should show a line of handwritten maths. Reply with JSON only: {"ok": true} if you can read the maths in the image, otherwise {"ok": false}.', base64_encode((string)file_get_contents(APP . '/sample.jpg')), TEST_SCHEMA);
+            if ((parse_ai_json($text)['ok'] ?? false) !== true) throw new RuntimeException('the model could not read the sample photo. Choose a model that accepts images.');
             $cfg = ai_config();
             $msg = 'Connection works: ' . AI_PROVIDERS[$cfg['provider']] . ' / ' . $cfg['model'];
         } catch (Throwable $e) {
@@ -42,7 +43,7 @@ if ($error) echo '<p class="warn">' . e($error) . '</p>';
     <h2><?= $label ?></h2>
     <label>Model<input name="model_<?= $k ?>" value="<?= e(setting("model_$k", '') ?: ($k === 'claude' ? 'claude-opus-5-5' : '')) ?>"
       placeholder="<?= e(['claude' => 'claude-opus-5-5', 'deepseek' => 'deepseek-flash (the DeepSeek model that reads photos)'][$k] ?? 'model name from the provider (must accept images)') ?>"></label>
-    <label>API key <small>(<?= e($mask("key_$k")) ?>, leave blank to keep)</small><input name="key_<?= $k ?>" type="password" autocomplete="off"></label>
+    <label>API key <small>(<?= e($mask("key_$k")) ?>, leave blank to keep)</small><input name="key_<?= $k ?>" type="password" autocomplete="new-password"></label>
   <?php endforeach ?>
   <h2>Limits</h2>
   <label>Answers per student per day<input name="daily_limit" type="number" min="1" max="100" value="<?= e(setting('daily_limit', '10')) ?>"></label>

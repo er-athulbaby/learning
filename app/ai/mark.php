@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 function mark_submission(int $id): void
 {
-    set_time_limit(180);
     $key = '';
     try {
+        extend_time(180);
         $s = q('SELECT sub.photo_path, q.question_text, q.solution_text, q.steps
                 FROM submissions sub JOIN questions q ON q.id = sub.question_id WHERE sub.id = ?', [$id])->fetch();
         if (!$s) return;

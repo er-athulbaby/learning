@@ -15,6 +15,8 @@ try {
 }
 q("INSERT INTO submissions (student_id, question_id, photo_path, status) VALUES (?, ?, ?, 'marking')", [$user['id'], $qid, $rel]);
 $id = (int)db()->lastInsertId();
-set_time_limit(180);
+extend_time(180);
+session_write_close();
+ignore_user_abort(true);
 mark_submission($id);
 json_out(['ok' => true]);

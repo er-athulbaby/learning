@@ -5,6 +5,7 @@ function ai_gemini(string $prompt, ?string $jpegB64, string $model, string $apiK
 {
     $parts = [['text' => $prompt]];
     if ($jpegB64 !== null) $parts[] = ['inline_data' => ['mime_type' => 'image/jpeg', 'data' => $jpegB64]];
+    $model = preg_replace('#^models/#', '', $model);
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':generateContent';
     $data = http_post_json($url, ['x-goog-api-key: ' . $apiKey], [
         'contents' => [['role' => 'user', 'parts' => $parts]],

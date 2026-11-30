@@ -1,9 +1,9 @@
 <?php
-// Usage: php tools/ai-smoke.php <claude|openai|gemini> <model> <path-to-photo.jpg>
+// Usage: php tools/ai-smoke.php <claude|openai|gemini|deepseek> <model> <path-to-photo.jpg>
 // Reads the API key from env AI_KEY. Marks the photo against the sample quadratic question.
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
-foreach (['marking', 'ai/ai', 'ai/claude', 'ai/openai', 'ai/gemini'] as $f) require __DIR__ . "/../app/$f.php";
+foreach (['marking', 'ai/ai', 'ai/claude', 'ai/openai', 'ai/gemini', 'ai/deepseek'] as $f) require __DIR__ . "/../app/$f.php";
 [$_, $provider, $model, $photo] = $argv + [null, null, null, null];
 $key = getenv('AI_KEY');
 if (!$provider || !$model || !$photo || !$key) exit("Usage: AI_KEY=... php tools/ai-smoke.php <provider> <model> <photo.jpg>\n");

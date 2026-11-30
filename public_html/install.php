@@ -4,7 +4,7 @@ $app = __DIR__ . '/../app';
 $uploads = __DIR__ . '/../uploads';
 if (is_file("$app/config.php")) {
     http_response_code(403);
-    exit('Already installed. To start again from scratch (this deletes all data), delete app/config.php first.');
+    exit('Already installed. Log in at index.php.');
 }
 session_start();
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
@@ -13,6 +13,7 @@ $checks = [
     'PHP 8.1 or newer' => PHP_VERSION_ID >= 80100,
     'PDO MySQL extension' => extension_loaded('pdo_mysql'),
     'cURL extension' => extension_loaded('curl'),
+    'mbstring extension' => extension_loaded('mbstring'),
     'Zip extension (for backups)' => class_exists('ZipArchive'),
     'app/ folder is writable' => is_writable($app),
     'uploads/ folder is writable' => is_writable($uploads),
@@ -43,6 +44,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ready) {
 
         $dsn = 'mysql:host=' . trim($_POST['db_host']) . ';dbname=' . trim($_POST['db_name']) . ';charset=utf8mb4';
         $pdo = new PDO($dsn, trim($_POST['db_user']), $_POST['db_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        try { $n = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role='tutor'")->fetchColumn(); } catch (PDOException $e) { $n = 0; }
+        if ($n > 0) throw new RuntimeException('This database already has a tutor account. To keep your data, restore app/config.php instead. To start fresh, use a new empty database.');
+        $pdo->exec('SET time_zone = ' . $pdo->quote($tz));
         run_sql($pdo, file_get_contents("$app/schema.sql"));
         run_sql($pdo, file_get_contents("$app/seed.sql"));
         $pdo->prepare("INSERT INTO users (name, username, password_hash, role) VALUES (?, ?, ?, 'tutor')")
@@ -52,7 +56,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ready) {
             'db_dsn' => $dsn, 'db_user' => trim($_POST['db_user']), 'db_pass' => $_POST['db_pass'],
             'timezone' => $tz, 'uploads_dir' => realpath($uploads),
         ];
-        file_put_contents("$app/config.php", "<?php\nreturn " . var_export($config, true) . ";\n");
+        if (file_put_contents("$app/config.php", "<?php\nreturn " . var_export($config, true) . ";\n") === false) {
+            throw new RuntimeException('Could not write app/config.php. Check folder permissions.');
+        }
         header('Location: index.php');
         exit;
     } catch (Throwable $e) {
