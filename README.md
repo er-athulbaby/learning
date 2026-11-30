@@ -11,6 +11,7 @@ Students photograph their handwritten answers. AI marks them step by step. You r
 4. **AI key:** log in → Settings → choose a provider, paste its API key → Save → **Test connection**.
    - Claude: create a key at console.anthropic.com. Default model `claude-opus-5-5`.
    - OpenAI / Gemini: create a key in their console and enter a model that accepts images.
+   - DeepSeek: create a key at platform.deepseek.com and use the model `deepseek-flash` (DeepSeek's other models can't read photos).
 5. **Students:** Students → add each student with a username and password, and share them privately.
 6. **Questions:** Questions → pick a topic → add questions with a worked solution and marking steps (`1 | Factorise` per line). Or use "AI: suggest" and approve the drafts you like.
 

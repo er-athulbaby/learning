@@ -7,7 +7,7 @@ if (!is_file(APP . '/config.php')) {
     exit;
 }
 require APP . '/../vendor/autoload.php';
-foreach (['helpers', 'db', 'auth', 'scores', 'marking', 'photos', 'views', 'ai/ai', 'ai/claude', 'ai/openai', 'ai/gemini', 'ai/mark'] as $f) {
+foreach (['helpers', 'db', 'auth', 'scores', 'marking', 'photos', 'views', 'ai/ai', 'ai/claude', 'ai/openai', 'ai/gemini', 'ai/deepseek', 'ai/mark'] as $f) {
     require APP . "/$f.php";
 }
 define('UPLOADS', config()['uploads_dir']);

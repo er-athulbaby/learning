@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const AI_PROVIDERS = ['claude' => 'Claude (Anthropic)', 'openai' => 'OpenAI', 'gemini' => 'Google Gemini'];
+const AI_PROVIDERS = ['claude' => 'Claude (Anthropic)', 'openai' => 'OpenAI', 'gemini' => 'Google Gemini', 'deepseek' => 'DeepSeek'];
 
 function ai_config(): array
 {
@@ -20,6 +20,7 @@ function ai_complete(array $cfg, string $prompt, ?string $jpegB64, array $schema
         'claude' => ai_claude($prompt, $jpegB64, $cfg['model'], $cfg['key'], $schema),
         'openai' => ai_openai($prompt, $jpegB64, $cfg['model'], $cfg['key'], $schema),
         'gemini' => ai_gemini($prompt, $jpegB64, $cfg['model'], $cfg['key'], $schema),
+        'deepseek' => ai_deepseek($prompt, $jpegB64, $cfg['model'], $cfg['key'], $schema),
     };
 }
 
