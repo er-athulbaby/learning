@@ -20,7 +20,7 @@ sees how every student is performing and can correct the AI's marks.
 | Answer format | Photo of handwritten working (phone camera or file) |
 | Platform | Phone-friendly website (no app store) |
 | Stack | Plain PHP 8 + MySQL on the tutor's existing cPanel shared hosting. No framework, no build step |
-| AI marking | Pluggable: Claude (Anthropic), OpenAI, Google Gemini. Provider, model and key set in Settings |
+| AI marking | Pluggable: Claude (Anthropic), OpenAI, Google Gemini, DeepSeek. Provider, model and key set in Settings |
 | Maintenance | Tutor runs it without coding; install = upload zip + run installer once |
 
 ## 3. Screens
@@ -88,12 +88,12 @@ enters questions. A handful of original sample questions are included so the app
 The server recomputes `total` from `steps` and caps each step at its `max`. The model's own total is not trusted.
 
 ### Providers
-- One PHP file per provider (`ai/claude.php`, `ai/openai.php`, `ai/gemini.php`), each exposing
+- One PHP file per provider (`ai/claude.php`, `ai/openai.php`, `ai/gemini.php`, `ai/deepseek.php`), each exposing
   `mark(array $question, string $photoPath, string $model, string $apiKey): array`.
-- Claude uses Anthropic's official PHP SDK (bundled `vendor/` in the zip). OpenAI and Gemini use their HTTP APIs via cURL.
+- Claude uses Anthropic's official PHP SDK (bundled `vendor/` in the zip). OpenAI and Gemini use their HTTP APIs via cURL. DeepSeek reuses the OpenAI-compatible call (`ai_openai`) at `api.deepseek.com`; only its `deepseek-flash` model accepts images.
 - Each asks for JSON-only output in its provider's structured-output mode where available.
 - The prompt text is shared, in one place.
-- The model is a free-text setting. Defaults: `claude-opus-5-5` for Claude; the tutor sets the OpenAI and Gemini models.
+- The model is a free-text setting. Defaults: `claude-opus-5-5` for Claude; the tutor sets the OpenAI, Gemini and DeepSeek models (DeepSeek must be `deepseek-flash`).
 - Every submission stores provider + model. The dashboard shows the override rate per model.
 - `set_time_limit(120)` around the call. If the host enforces a lower limit, marking fails cleanly to `failed`.
 
@@ -120,7 +120,7 @@ public_html/            # web root
   assets/app.css, app.js  # app.js: photo resize + upload progress
 app/                    # outside web root if host allows; else protected by .htaccess
   db.php auth.php csrf.php scores.php views/*.php
-  ai/prompt.php ai/claude.php ai/openai.php ai/gemini.php ai/mark.php
+  ai/prompt.php ai/claude.php ai/openai.php ai/gemini.php ai/deepseek.php ai/mark.php
   schema.sql seed.sql
 uploads/                # outside web root
 vendor/                 # Anthropic PHP SDK
