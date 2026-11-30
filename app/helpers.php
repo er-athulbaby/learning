@@ -7,7 +7,7 @@ function config(): array
     return $c ??= require APP . '/config.php';
 }
 
-function e(?string $s): string
+function e(string|int|float|null $s): string
 {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 }
