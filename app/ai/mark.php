@@ -7,8 +7,10 @@ function mark_submission(int $id): void
             FROM submissions sub JOIN questions q ON q.id = sub.question_id WHERE sub.id = ?', [$id])->fetch();
     if (!$s) return;
     q("UPDATE submissions SET status = 'marking', ai_error = NULL WHERE id = ?", [$id]);
+    $key = '';
     try {
         $cfg = ai_config();
+        $key = $cfg['key'];
         q('UPDATE submissions SET ai_provider = ?, ai_model = ? WHERE id = ?', [$cfg['provider'], $cfg['model'], $id]);
         $scheme = json_decode($s['steps'], true);
         $text = ai_complete($cfg, marking_prompt($s['question_text'], $s['solution_text'], $scheme), photo_b64($s['photo_path']), MARKING_SCHEMA);
@@ -19,6 +21,8 @@ function mark_submission(int $id): void
         }
         q("UPDATE submissions SET status = 'marked', ai_result = ?, ai_score = ? WHERE id = ?", [json_encode($result), $result['total'], $id]);
     } catch (Throwable $e) {
-        q("UPDATE submissions SET status = 'failed', ai_error = ? WHERE id = ?", [mb_substr($e->getMessage(), 0, 1000), $id]);
+        $msg = $e->getMessage();
+        if ($key !== '') $msg = str_replace($key, '[key hidden]', $msg);
+        q("UPDATE submissions SET status = 'failed', ai_error = ? WHERE id = ?", [mb_substr($msg, 0, 1000), $id]);
     }
 }

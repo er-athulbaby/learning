@@ -1,7 +1,8 @@
 {
     "name": "local/cbse-maths",
     "require": {
-        "anthropic-ai/sdk": "^1.14"
+        "anthropic-ai/sdk": "^1.14",
+        "guzzlehttp/guzzle": "^7.9"
     },
     "config": {
         "platform": {
